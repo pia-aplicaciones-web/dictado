@@ -1,0 +1,18 @@
+
+{
+  "name": "DictaPro",
+  "short_name": "DictaPro",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#06b6d4",
+  "description": "Dictado de última generación para Vercel",
+  "icons": [
+    {
+      "src": "https://i.ibb.co/hL4B91g/dictapro-square-01-classic.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "DictaPro 1",
+  "description": "Dictado en tiempo real para móviles",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

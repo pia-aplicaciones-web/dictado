@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+    <meta charset="UTF-8">
+    <!-- 
+      META VIEWPORT PARA DISEÑO ADAPTATIVO (RESPONSIVE):
+      - width=device-width: El ancho de la página se ajusta al ancho del dispositivo.
+      - initial-scale=1.0: Establece el nivel de zoom inicial al 100%.
+      - maximum-scale=1.0, user-scalable=no: Evita que el usuario haga zoom, proporcionando una sensación de "app nativa".
+      - viewport-fit=cover: Permite que el contenido ocupe toda la pantalla en dispositivos con notch o "isla dinámica" (como los iPhones modernos).
+    -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>DictaPro - Studio Edition</title>
+    <link rel="manifest" href="/manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        :root { 
+            --glass-bg: rgba(255, 255, 255, 0.9); 
+            --calipso: #06b6d4;
+            --soft-text: #475569;
+            --main-text: #1e293b;
+        }
+        
+        html {
+            height: 100%;
+        }
+
+        body {
+            /* En pantallas grandes (desktop/tablet), se crea un fondo sutil para destacar la app centrada. */
+            background-color: #f8fafc;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.05) 0, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.03) 0, transparent 50%);
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #root-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        #root {
+            width: 100%;
+            height: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease-out;
+        }
+        
+        /* 
+          ESTRATEGIA RESPONSIVE (Mobile-First):
+          - Por defecto, la app ocupa el 100% del ancho y alto (ideal para móviles).
+          - A partir de 640px de ancho (tablets/escritorio), la app se convierte en un contenedor centrado 
+            con dimensiones similares a las de un iPhone 12 Pro (390x844px). Esto mantiene la experiencia 
+            de usuario consistente y evita que la UI se estire de forma no deseada.
+        */
+        @media (min-width: 640px) {
+            #root-container {
+                padding: 2rem;
+            }
+            #root {
+                max-width: 322px;
+                max-height: 844px;
+                border-radius: 40px;
+                border: 1px solid rgba(0,0,0,0.05);
+                box-shadow: 0 40px 80px -15px rgba(6, 182, 212, 0.12);
+            }
+        }
+        
+        /* Estilos para el estado de carga inicial */
+        .initial-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+        }
+        .initial-loading .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        .initial-loading .logo-text {
+            font-size: 48px;
+            font-weight: 900;
+            color: #1e293b;
+            letter-spacing: -3px;
+            text-transform: uppercase;
+        }
+        .initial-loading .loading-text {
+            font-size: 12px;
+            font-weight: 700;
+            color: #94a3b8;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            animation: pulse-text 2s infinite;
+        }
+        @keyframes pulse-text { 50% { opacity: 0.5; } }
+
+        /* 
+          ÁREAS SEGURAS (SAFE AREAS):
+          Estas variables CSS (env) se usan con `viewport-fit=cover` para añadir un padding automático 
+          y evitar que el notch, la isla dinámica o los gestos de navegación del sistema operativo
+          tapen el contenido de la aplicación.
+        */
+        .safe-area-top { padding-top: env(safe-area-inset-top, 20px); }
+        .safe-area-bottom { padding-bottom: env(safe-area-inset-bottom, 20px); }
+        
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        
+        .dictation-cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1.1em;
+            background-color: var(--calipso);
+            margin-left: 2px;
+            vertical-align: text-bottom;
+            animation: blink 0.8s step-end infinite;
+        }
+        @keyframes blink { from, to { opacity: 1; } 50% { opacity: 0; } }
+
+        .mic-active-ring {
+            position: absolute;
+            inset: -4px;
+            border: 2px solid var(--calipso);
+            border-radius: 9999px;
+            animation: ring-pulse 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+        @keyframes ring-pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .action-card {
+            background: #ffffff;
+            border: 1px solid #f1f5f9;
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.03);
+            transition: all 0.2s ease-out;
+        }
+        .action-card:active { transform: scale(0.98); }
+
+        .animate-fadeIn {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .dictation-text {
+            line-height: 1.6;
+            letter-spacing: -0.01em;
+            word-spacing: 0.05em;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            outline: none;
+        }
+
+        .font-mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+        
+        .recording { 
+            background-color: #fecaca !important; 
+            color: #b91c1c !important; 
+            animation: pulse 1.5s infinite; 
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@19",
+    "react-dom/client": "https://esm.sh/react-dom@19/client",
+    "html2canvas": "https://esm.sh/html2canvas@^1.4.1",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "vite": "https://esm.sh/vite@^7.3.1",
+    "@vitejs/plugin-react": "https://esm.sh/@vitejs/plugin-react@^5.1.2"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div id="root-container">
+        <div id="root">
+            <!-- Estado de carga inicial para evitar pantalla en blanco -->
+            <div class="initial-loading">
+                <div class="logo-container">
+                    <span class="logo-text">DICTAPRO</span>
+                </div>
+                <div class="loading-text">Cargando...</div>
+            </div>
+        </div>
+    </div>
+    <script type="module" src="/index.tsx"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').then(registration => {
+                    console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                }, err => {
+                    console.log('ServiceWorker registration failed: ', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
