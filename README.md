@@ -46,3 +46,4 @@ git push -u origin main
 - Selecciona **"Agregar a inicio"** para usarla como una App real.
 - El botón de **Micrófono** iniciará el dictado. Al terminar, usa el botón de **Copiar** (Ticket) o **Compartir** para enviar el texto con el formato `[DD/MM - HH:mm]`.# dictado
 # dictado
+# dictado
